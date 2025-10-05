@@ -4,14 +4,14 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "@remix-run/react";
 import type { MetaFunction } from "@remix-run/node";
 import OrderlyProvider from "@/components/orderlyProvider";
 import "./styles/index.css";
 import { withBasePath } from "./utils/base-path";
 import { getSEOConfig, getPageMeta, getUserLanguage } from "./utils/seo";
-import { useEffect } from "react";
-import { useLocation, useNavigate } from "@remix-run/react";
+import { useEffect, useState } from "react";
 
 export const meta: MetaFunction = () => {
   return getPageMeta();
@@ -20,7 +20,7 @@ export const meta: MetaFunction = () => {
 export function Layout({ children }: { children: React.ReactNode }) {
   const seoConfig = getSEOConfig();
   const defaultLanguage = getUserLanguage();
-  
+
   return (
     <html lang={seoConfig.language || defaultLanguage}>
       <head>
@@ -39,8 +39,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+/* ---------- Inline block screen (no redirects, no extra files) ---------- */
+function BlockedPage() {
+  return (
+    <main
+      style={{
+        maxWidth: 720,
+        margin: "72px auto",
+        padding: "0 24px",
+        color: "#eaeaea",
+        background: "#0b0b0f",
+        minHeight: "100vh",
+        fontFamily:
+          'system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans"',
+      }}
+    >
+      <h1 style={{ fontSize: 28, margin: "0 0 12px" }}>Access restricted</h1>
+      <p style={{ opacity: 0.9 }}>
+        Manyu Perps isn’t available in your region. If you’re in the United
+        States or Canada, perpetual trading features can’t be used from here.
+      </p>
+    </main>
+  );
+}
+
 export default function App() {
-  // Restore deep links that land on GitHub Pages 404
+  // Keep your GitHub Pages deep-link restore (safe to leave)
   useEffect(() => {
     const saved = sessionStorage.getItem("__gh_pages_redirect");
     if (saved) {
@@ -52,35 +76,36 @@ export default function App() {
   }, []);
 
   const location = useLocation();
-  const navigate = useNavigate(); // fine to keep even if unused later
+  const [blocked, setBlocked] = useState<null | boolean>(null); // null = checking
 
   useEffect(() => {
-    // do nothing while already on the blocked page
-    if (location.pathname.endsWith("/blocked.html")) return;
-
-    // manual test flag, e.g., ?forceCountry=US or ?forceCountry=CA
+    // 1) Manual test flag in URL: ?forceCountry=US or ?forceCountry=CA
     const params = new URLSearchParams(window.location.search);
     const forced = params.get("forceCountry");
     if (forced && /^(US|CA)$/i.test(forced)) {
-      window.location.replace("/blocked.html");
+      setBlocked(true);
       return;
     }
 
-    // client side country check
+    // 2) Live geo check (client-side)
     fetch("https://api.country.is")
-      .then(r => r.json())
-      .then(d => {
+      .then((r) => r.json())
+      .then((d) => {
         const c = String(d?.country || "").toUpperCase();
-        if (c === "US" || c === "CA") {
-          window.location.replace("/blocked.html");
-        }
+        setBlocked(c === "US" || c === "CA");
       })
       .catch(() => {
-        // ignore network errors
+        // If geo service fails, allow
+        setBlocked(false);
       });
-  }, [location.pathname, navigate]);
+  }, [location.pathname]);
 
+  // While checking, render nothing (prevents a flash)
+  if (blocked === null) return null;
+
+  // Blocked → show the inline message
+  if (blocked) return <BlockedPage />;
+
+  // Allowed → show the app
   return <Outlet />;
 }
-
-
