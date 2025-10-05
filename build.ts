@@ -92,21 +92,16 @@ async function main() {
   }
 
   // Step 5: Create 404.html for GitHub Pages fallback routing
-  console.log("\nCreating 404.html for GitHub Pages fallback...");
-  const fallbackPath = path.join(buildDir, "404.html");
-  await copyIndexToPath(indexPath, fallbackPath);
-  
-// --- publish public/blocked.html so /blocked.html works ---
-const blockedSrc = path.resolve("public", "blocked.html");
-const blockedDest = path.join(buildDir, "blocked.html");
-try {
-  await fs.copyFile(blockedSrc, blockedDest); // fs is from "fs/promises"
-  console.log("Copied public/blocked.html ->", blockedDest);
-} catch (err) {
-  console.warn("public/blocked.html not found, skipping copy:", blockedSrc);
-}
+console.log("\nCreating 404.html for GitHub Pages fallback...");
+const fallbackPath = path.join(buildDir, "404.html");
+await copyIndexToPath(indexPath, fallbackPath);
 
-  console.log("\nBuild completed successfully!");
+// Copy ALL public assets (ensures blocked.html is published)
+await fs.cp(path.resolve("public"), buildDir, { recursive: true });
+console.log("Copied /public ->", buildDir);
+
+console.log("\nBuild completed successfully!");
+
 }
 
 main().catch((error) => {
