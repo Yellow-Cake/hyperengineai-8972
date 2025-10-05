@@ -39,7 +39,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* ---------- Inline block screen (no redirects, no extra files) ---------- */
+/** Inline US/CA block — no redirects, no extra pages */
 function BlockedPage() {
   return (
     <main
@@ -64,7 +64,7 @@ function BlockedPage() {
 }
 
 export default function App() {
-  // Keep your GitHub Pages deep-link restore (safe to leave)
+  // Keep deep-link restore (safe to leave)
   useEffect(() => {
     const saved = sessionStorage.getItem("__gh_pages_redirect");
     if (saved) {
@@ -79,7 +79,7 @@ export default function App() {
   const [blocked, setBlocked] = useState<null | boolean>(null); // null = checking
 
   useEffect(() => {
-    // 1) Manual test flag in URL: ?forceCountry=US or ?forceCountry=CA
+    // Manual override: ?forceCountry=US or ?forceCountry=CA
     const params = new URLSearchParams(window.location.search);
     const forced = params.get("forceCountry");
     if (forced && /^(US|CA)$/i.test(forced)) {
@@ -87,7 +87,7 @@ export default function App() {
       return;
     }
 
-    // 2) Live geo check (client-side)
+    // Live geo check
     fetch("https://api.country.is")
       .then((r) => r.json())
       .then((d) => {
@@ -100,12 +100,12 @@ export default function App() {
       });
   }, [location.pathname]);
 
-  // While checking, render nothing (prevents a flash)
+  // Avoid UI flash while checking
   if (blocked === null) return null;
 
-  // Blocked → show the inline message
+  // Blocked → show banner
   if (blocked) return <BlockedPage />;
 
-  // Allowed → show the app
+  // Allowed → render app
   return <Outlet />;
 }
