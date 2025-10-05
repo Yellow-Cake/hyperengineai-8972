@@ -1,0 +1,12 @@
+<!doctype html><html><head>
+<meta charset="utf-8" />
+<meta http-equiv="refresh" content="0;url=/" />
+<script>
+  // Preserve the path for the SPA after redirect
+  (function() {
+    var l = window.location;
+    var redirect = "/" + (l.pathname + l.search + l.hash).replace(/^\//, "");
+    sessionStorage.setItem("__gh_pages_redirect", redirect);
+  })();
+</script>
+</head><body></body></html>
