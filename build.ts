@@ -105,6 +105,21 @@ const siteRoot = path.resolve("build");
 await fs.cp(path.resolve("public"), siteRoot, { recursive: true });
 await fs.copyFile(path.resolve("public", "blocked.html"), path.join(siteRoot, "blocked.html"));
 console.log("Copied /public ->", siteRoot, "and ensured /blocked.html at site root");
+  
+// FINAL GUARANTEE: write blocked.html directly to both targets
+const blockedHtml = `<!doctype html><html><head><meta charset="utf-8"/>
+<title>Not available in your region</title>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>body{background:#0b0b0f;color:#eaeaea;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans;margin:0}
+main{max-width:720px;margin:72px auto;padding:0 24px}h1{font-size:28px;margin:0 0 12px}p{opacity:.9}</style></head>
+<body><main><h1>Access restricted</h1>
+<p>Manyu Perps isn’t available in your region. If you’re in the United States or Canada, perpetual trading features can’t be used from here.</p>
+</main></body></html>`;
+
+await fs.writeFile(path.join(buildDir, "blocked.html"), blockedHtml);
+await fs.writeFile(path.join(siteRoot, "blocked.html"), blockedHtml);
+console.log("Wrote blocked.html to", path.join(buildDir, "blocked.html"), "and", path.join(siteRoot, "blocked.html"));
 
 console.log("\nBuild completed successfully!");
 
