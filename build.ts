@@ -99,6 +99,12 @@ await copyIndexToPath(indexPath, fallbackPath);
 // Copy ALL public assets (ensures blocked.html is published)
 await fs.cp(path.resolve("public"), buildDir, { recursive: true });
 console.log("Copied /public ->", buildDir);
+  
+// Also copy to the build root (GitHub Pages serves from ./build)
+const siteRoot = path.resolve("build");
+await fs.cp(path.resolve("public"), siteRoot, { recursive: true });
+await fs.copyFile(path.resolve("public", "blocked.html"), path.join(siteRoot, "blocked.html"));
+console.log("Copied /public ->", siteRoot, "and ensured /blocked.html at site root");
 
 console.log("\nBuild completed successfully!");
 
