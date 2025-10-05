@@ -96,14 +96,14 @@ async function main() {
   const fallbackPath = path.join(buildDir, "404.html");
   await copyIndexToPath(indexPath, fallbackPath);
   
-// Copy public/blocked.html so /blocked.html is published
+// --- publish public/blocked.html so /blocked.html works ---
 const blockedSrc = path.resolve("public", "blocked.html");
 const blockedDest = path.join(buildDir, "blocked.html");
-if (fs.existsSync(blockedSrc)) {
-  fs.copyFileSync(blockedSrc, blockedDest);
+try {
+  await fs.copyFile(blockedSrc, blockedDest); // fs is from "fs/promises"
   console.log("Copied public/blocked.html ->", blockedDest);
-} else {
-  console.warn("public/blocked.html not found at", blockedSrc);
+} catch (err) {
+  console.warn("public/blocked.html not found, skipping copy:", blockedSrc);
 }
 
   console.log("\nBuild completed successfully!");
